@@ -1,4 +1,4 @@
-import { PieChart, BarChart, TrendingUp, AlertTriangle } from 'lucide-react';
+import { BarChart, TrendingUp, AlertTriangle } from 'lucide-react';
 import { Transaction } from '../types';
 
 interface AnalyseDepensesProps {
@@ -15,7 +15,16 @@ export default function AnalyseDepenses({ transactions }: AnalyseDepensesProps) 
 
   const totalDepenses = Object.values(categoriesDepenses).reduce((a, b) => a + b, 0);
 
-  const moyenneMensuelle = totalDepenses / (transactions.length ? 1 : 1);
+  // Moyenne sur les mois qui ont au moins une dépense
+  const moisAvecDepenses = new Set(
+    transactions
+      .filter((t) => t.type === 'depense')
+      .map((t) => {
+        const date = new Date(t.date);
+        return `${date.getFullYear()}-${date.getMonth()}`;
+      })
+  );
+  const moyenneMensuelle = totalDepenses / Math.max(moisAvecDepenses.size, 1);
   const dernierMois = transactions
     .filter((t) => t.type === 'depense')
     .filter((t) => {

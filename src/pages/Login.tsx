@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { FirebaseError } from 'firebase/app';
 import { useAuth } from '../contexts/AuthContext';
 import { LogIn, AlertCircle } from 'lucide-react';
 
@@ -19,8 +20,8 @@ export default function Login() {
       setLoading(true);
       await login(email, password);
       navigate('/');
-    } catch (err: any) {
-      setError(err.message === 'Firebase: Error (auth/invalid-credential).' 
+    } catch (err) {
+      setError(err instanceof FirebaseError && err.code === 'auth/invalid-credential'
         ? 'Email ou mot de passe incorrect'
         : 'Une erreur est survenue. Veuillez réessayer.');
     } finally {

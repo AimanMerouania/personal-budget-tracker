@@ -111,7 +111,7 @@ function App() {
                         <Budgets 
                           budgets={budgets}
                           transactions={transactions}
-                          onAddBudget={addBudget}
+                          onAddBudget={(budget) => addBudget({ ...budget, depense: 0 })}
                         />
                       } 
                     />

@@ -7,7 +7,9 @@ import {
   addDoc,
   deleteDoc,
   doc,
-  updateDoc
+  updateDoc,
+  type DocumentData,
+  type UpdateData
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { useAuth } from '../contexts/AuthContext';
@@ -70,7 +72,7 @@ export function useFirestore<T extends { id?: string }>(collectionName: string) 
     try {
       await updateDoc(
         doc(db, `users/${currentUser.uid}/${collectionName}`, id),
-        item
+        item as UpdateData<DocumentData>
       );
     } catch (err) {
       console.error('Error updating document:', err);

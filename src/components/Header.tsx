@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Header() {
-  const { logout, user } = useAuth();
+  const { logout, currentUser } = useAuth();
   const navigate = useNavigate();
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -42,7 +42,7 @@ export default function Header() {
             </NavLink>
           </nav>
           <div className="flex items-center gap-4 pl-4 border-l border-indigo-500">
-            <span className="text-sm">{user?.email}</span>
+            <span className="text-sm">{currentUser?.email}</span>
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors"

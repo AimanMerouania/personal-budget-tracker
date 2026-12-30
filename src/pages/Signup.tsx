@@ -24,7 +24,7 @@ export default function Signup() {
       setLoading(true);
       await signup(email, password);
       navigate('/');
-    } catch (err) {
+    } catch {
       setError('Échec de la création du compte');
     } finally {
       setLoading(false);
