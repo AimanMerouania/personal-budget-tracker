@@ -1,6 +1,7 @@
 import { PieChart, Wallet, TrendingUp, TrendingDown } from 'lucide-react';
 import { Transaction } from '../types';
 import { useEffect, useState } from 'react';
+import { duMois, total } from '../utils/calculs';
 
 interface DashboardProps {
   transactions: Transaction[];
@@ -15,13 +16,9 @@ export default function Dashboard({ transactions, soldeTotal }: DashboardProps) 
     return () => setMounted(false);
   }, []);
 
-  const depensesTotales = transactions
-    .filter(t => t.type === 'depense')
-    .reduce((acc, curr) => acc + curr.montant, 0);
-
-  const revenusTotaux = transactions
-    .filter(t => t.type === 'revenu')
-    .reduce((acc, curr) => acc + curr.montant, 0);
+  const ceMois = duMois(transactions);
+  const depensesTotales = total(ceMois, 'depense');
+  const revenusTotaux = total(ceMois, 'revenu');
 
   if (!mounted) return null;
 

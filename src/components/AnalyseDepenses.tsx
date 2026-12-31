@@ -1,41 +1,16 @@
 import { BarChart, TrendingUp, AlertTriangle } from 'lucide-react';
 import { Transaction } from '../types';
+import { depensesParCategorie, duMois, moyenneMensuelle, total } from '../utils/calculs';
 
 interface AnalyseDepensesProps {
   transactions: Transaction[];
 }
 
 export default function AnalyseDepenses({ transactions }: AnalyseDepensesProps) {
-  const categoriesDepenses = transactions
-    .filter((t) => t.type === 'depense')
-    .reduce<{ [key: string]: number }>((acc, curr) => {
-      acc[curr.categorie] = (acc[curr.categorie] || 0) + curr.montant;
-      return acc;
-    }, {});
-
-  const totalDepenses = Object.values(categoriesDepenses).reduce((a, b) => a + b, 0);
-
-  // Moyenne sur les mois qui ont au moins une dépense
-  const moisAvecDepenses = new Set(
-    transactions
-      .filter((t) => t.type === 'depense')
-      .map((t) => {
-        const date = new Date(t.date);
-        return `${date.getFullYear()}-${date.getMonth()}`;
-      })
-  );
-  const moyenneMensuelle = totalDepenses / Math.max(moisAvecDepenses.size, 1);
-  const dernierMois = transactions
-    .filter((t) => t.type === 'depense')
-    .filter((t) => {
-      const date = new Date(t.date);
-      const maintenant = new Date();
-      return (
-        date.getMonth() === maintenant.getMonth() &&
-        date.getFullYear() === maintenant.getFullYear()
-      );
-    })
-    .reduce((acc, curr) => acc + curr.montant, 0);
+  const categoriesDepenses = depensesParCategorie(transactions);
+  const totalDepenses = total(transactions, 'depense');
+  const moyenne = moyenneMensuelle(transactions);
+  const dernierMois = total(duMois(transactions), 'depense');
 
   return (
     <div className="bg-white rounded-xl shadow-md p-6">
@@ -78,11 +53,11 @@ export default function AnalyseDepenses({ transactions }: AnalyseDepensesProps) 
               <p className="text-sm text-blue-800">
                 Dépenses ce mois-ci : {dernierMois.toLocaleString('fr-FR')} €
                 <br />
-                Moyenne mensuelle : {moyenneMensuelle.toLocaleString('fr-FR')} €
+                Moyenne mensuelle : {moyenne.toLocaleString('fr-FR')} €
               </p>
             </div>
 
-            {dernierMois > moyenneMensuelle && (
+            {dernierMois > moyenne && (
               <div className="p-4 bg-amber-50 rounded-lg">
                 <div className="flex items-center gap-2 mb-2">
                   <AlertTriangle className="text-amber-600" size={20} />
@@ -90,7 +65,7 @@ export default function AnalyseDepenses({ transactions }: AnalyseDepensesProps) 
                 </div>
                 <p className="text-sm text-amber-800">
                   Vos dépenses ce mois-ci sont supérieures à votre moyenne mensuelle de{' '}
-                  {(((dernierMois - moyenneMensuelle) / moyenneMensuelle) * 100).toFixed(1)}%
+                  {(((dernierMois - moyenne) / moyenne) * 100).toFixed(1)}%
                 </p>
               </div>
             )}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Transaction, Budget } from '../types';
 import { Plus, Wallet } from 'lucide-react';
+import { depensesParCategorie, duMois } from '../utils/calculs';
 
 interface BudgetsProps {
   budgets: Budget[];
@@ -26,11 +27,8 @@ export default function Budgets({ budgets, transactions, onAddBudget }: BudgetsP
     setNouveauBudget({ categorie: '', montant: '' });
   };
 
-  const calculerDepenses = (categorie: string) => {
-    return transactions
-      .filter((t) => t.type === 'depense' && t.categorie === categorie)
-      .reduce((acc, curr) => acc + curr.montant, 0);
-  };
+  // Un budget est mensuel : seules les dépenses du mois en cours comptent.
+  const depensesDuMois = depensesParCategorie(duMois(transactions));
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -39,7 +37,7 @@ export default function Budgets({ budgets, transactions, onAddBudget }: BudgetsP
           <h2 className="text-xl font-semibold mb-6">Suivi des budgets</h2>
           <div className="space-y-6">
             {budgets.map((budget) => {
-              const depenses = calculerDepenses(budget.categorie);
+              const depenses = depensesDuMois[budget.categorie] ?? 0;
               const pourcentage = (depenses / budget.montant) * 100;
               
               return (
