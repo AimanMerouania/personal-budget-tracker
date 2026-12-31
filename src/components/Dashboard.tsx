@@ -1,7 +1,8 @@
 import { PieChart, Wallet, TrendingUp, TrendingDown } from 'lucide-react';
 import { Transaction } from '../types';
 import { useEffect, useState } from 'react';
-import { duMois, total } from '../utils/calculs';
+import { depensesParCategorie, duMois, total } from '../utils/calculs';
+import GraphiqueDepenses from './GraphiqueDepenses';
 
 interface DashboardProps {
   transactions: Transaction[];
@@ -66,11 +67,10 @@ export default function Dashboard({ transactions, soldeTotal }: DashboardProps) 
         <div className="bg-white rounded-xl shadow-md p-6">
           <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <PieChart className="text-indigo-600" />
-            Répartition des dépenses
+            Dépenses du mois par catégorie
           </h2>
-          <div className="h-64 flex items-center justify-center">
-            {/* Emplacement pour le graphique */}
-            <p className="text-gray-500">Graphique de répartition des dépenses</p>
+          <div className="min-h-64 flex items-center justify-center">
+            <GraphiqueDepenses sommes={depensesParCategorie(ceMois)} />
           </div>
         </div>
 
